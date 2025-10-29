@@ -1,172 +1,164 @@
-<p align="center"><img src="./resources/icons/logowithtext.png"></p>
+# lthnDNS Web (Angular + Web Awesome)
 
-# Bob Wallet: A Handshake Wallet and Full Node
+This is a browser-based clone of the Bob Wallet UI rebuilt with Angular and Web Awesome web components. It mirrors the old Electron app’s navigation and major screens and replaces native/Electron features with web-standard APIs and clearly documented stubs.
 
-Bob Wallet is a [Handshake](https://handshake.org) wallet with an integrated full node.
+## Highlights
+- Angular app under `/new` with routing and standalone components
+- Web Awesome (Font Awesome’s new web components) for UI: custom elements, animations, and interactions
+- Replaced Electron/IPC and native APIs with web-friendly services:
+  - File pickers: File System Access API and `<input type="file">` fallback
+  - Clipboard: `navigator.clipboard` with fallback
+  - Notifications: Web Notifications API
+  - Hardware wallet: WebHID/WebUSB placeholders
+  - IPC facade: stub classes that mirror old Electron IPC methods and throw `NotImplementedError`
 
-**Status**: This is beta software. As with all wallet GUIs, please use with care, and at your own risk.
-
-## How to Install Bob Wallet
-
-Most users should use the prebuilt binaries in this repo's [releases](https://github.com/kyokan/bob-wallet/releases) page.
-
-![GitHub releases page screenshot](https://user-images.githubusercontent.com/8230144/75097836-06f48480-5564-11ea-85db-64251184e7bf.png)
-
-Note: this screenshot is unlikely to age well but the filetypes are highlighted so you know what to install. It says 0.2.6 here but you should always look for the [latest](https://github.com/kyokan/bob-wallet/releases/latest) version.
-
-* **OSX:** `.dmg` (x86 = Intel; arm64 = Apple Silicon)
-* **Windows:** `.msi`
-* **Linux:** `.AppImage`
-
-For macOS users, Bob is also available through the [Homebrew](https://github.com/homebrew/brew) package manager:
-
-```bash
-brew install kyokan-bob
+## Structure
+```
+/new
+  ├─ angular.json
+  ├─ package.json
+  ├─ tsconfig*.json
+  └─ src
+     ├─ index.html                 # Loads Web Awesome CSS/ESM components
+     ├─ main.ts                    # Standalone Angular bootstrap
+     ├─ styles.css
+     ├─ app
+     │  ├─ app.component.ts        # Shell with header/nav/footer using <wa-page>
+     │  ├─ app.routes.ts           # Routes for Home, SearchTLD, Onboarding, Settings, DomainManager, Exchange
+     │  ├─ custom-elements.module.ts# Enables CUSTOM_ELEMENTS_SCHEMA
+     │  ├─ pages
+     │  │  ├─ home/home.page.ts
+     │  │  ├─ search-tld/search-tld.page.ts
+     │  │  ├─ onboarding/onboarding.page.ts
+     │  │  ├─ settings/settings.page.ts
+     │  │  ├─ domain-manager/domain-manager.page.ts
+     │  │  └─ exchange/exchange.page.ts
+     │  └─ services
+     │     ├─ file-dialog.service.ts
+     │     ├─ clipboard.service.ts
+     │     ├─ notifications.service.ts
+     │     ├─ storage.service.ts
+     │     ├─ hardware-wallet.service.ts
+     │     └─ ipc/stubs.ts         # Stubbed IPC facade, see mapping below
+     └─ assets (created at build time)
 ```
 
-### Verify downloaded binaries
+Web Awesome assets are mapped from `../libs/web-awesome/dist` into the app at `assets/web-awesome` via `angular.json`.
 
-1. Download a _SHA256SUMS.asc_ file included into the release
-2. Paste the file's content into https://keybase.io/verify and click "Verify"
-3. Make sure the file's signer is a trusted signer mentioned in [SECURITY.md](SECURITY.md#trusted-pgp-keys)
-4. Compare a checksum of a downloaded Bob Wallet app file:
-```
-# Linux
-sha256sum Bob-2.1.0.AppImage
-
-# Windows
-certUtil -hashfile Bob-2.1.0.msi SHA256
-
-# macOS
-shasum -a 256 Bob-2.1.0-x86.dmg
-shasum -a 256 bob-2.1.0-arm64.dmg
-```
-
-For more details and more advanced PGP signature verification see https://github.com/kyokan/bob-wallet/pull/612.
-
-## Uninstall
-
-Bob Wallet can be uninstalled from your OS apps list. This _does not_ delete any blockchain and wallet data.
-
-To completely remove all stored data, delete the `Bob` directory which can be found in _Settings -> General_. If Bob was installed with brew, then `brew uninstall --zap kyokan-bob` will do this for you.
-
->Since this deletes wallet data, be sure to **backup your seed phrases** first.
-
-## Features
-
-Bob supports all of the following features:
-
-1. Name auctions
-2. DNS record management
-3. Send/receive coins
-![Screen Shot 2020-02-13 at 1 33 11 PM](https://user-images.githubusercontent.com/8230144/74480855-8a2c2100-4e66-11ea-9d29-63e474f47e23.png)
-4. Airdrop claims (Note that you need to wait 100 blocks before spending the airdrop reward)
-![Screen Shot 2020-02-13 at 1 33 32 PM](https://user-images.githubusercontent.com/8230144/74480849-87313080-4e66-11ea-8097-421592a9a55f.png)
-5. Name watchlists
-![Screen Shot 2020-02-13 at 1 32 49 PM](https://user-images.githubusercontent.com/8230144/74480856-8ac4b780-4e66-11ea-90c0-48c5444d0745.png)
-6. Transferring names
-
-## Contributing
-
-Contributions are most welcome.  Some contributor activity occurs on [Telegram/bobwallet](https://t.me/bobwallet).
-
-Inquiries to integrate with hardware wallets, ecosystem DNS/website infrastructure, and offers to collaborate with other Handshake-aligned projects are also most welcome. Please make inquiries via Telegram, to `[at]sdtsui`.
-
-If you are an individual developer looking to add a feature, fix a bug, or create new documentation -- please feel free to reach out, even if just to say hello.  We are also exploring incentivization mechanisms, potentially ramping up from small bounties to ecosystem-funded full-time developers.
-
-### Building From Source
-
-Please see this [guide](https://gist.github.com/pinheadmz/314aed5123d29cb89bfc6a7db9f4d02e), courtesy of [@pinheadmz](https://github.com/pinheadmz).  It explains how to get set up in dev mode, and includes some helpful tips like (i) how to tail log output and (ii) how one can have a "personal mainnet" Bob while developing on a different Bob instance.
-
-Due to Ledger USB integration, additional dependencies are required:
-
-#### OSX
-
-If you are running OSX on an arm64 processor (aka "Apple Silicon" or "M1") it
-is highly recommended to upgrade to Node.js v16
-[which has arm64 support.](https://nodejs.org/en/blog/release/v16.0.0/#toolchain-and-compiler-upgrades)
-
-Building for OSX requires one extra "optional" dependency (dmg-license)
-[that can not currently be installed on Windows/Linux systems](https://github.com/electron-userland/electron-builder/issues/6520):
-
-```bash
-brew install libusb
-git clone https://github.com/kyokan/bob-wallet
-cd bob-wallet
-npm install
-npm install dmg-license
-```
-
-Build the app package *for the native architecture of your Mac*:
-
-```bash
-npm run package-mac
-```
-
-If you are running OSX on an arm64 but want to build the executable for x86 (Intel)
-Macs, you can do so but you must first downgrade to Node.js v14 or re-install Node.js v16
-for x86 instead of arm64. Building for a non-native architecture will seriously impair
-the performance of the application, so this option is only recommended for multi-platform
-distribution by maintainers with M1 Macs. As an extra complication, this process must
-be run in an environment where `libunbound` is available as an x86 package.
-
-```bash
-npm run package-mac-intel
-```
-
-The output app will be created in the `/release/mac` or `/release/mac-arm64` folder.
-Open `Bob.app` to start the wallet.
-
-
-#### Linux
-
-```bash
-apt-get install libusb-1.0-0-dev libudev-dev
-git clone https://github.com/kyokan/bob-wallet
-cd bob-wallet
-npm install
-```
-
-Build the app package:
-
-```bash
-npm run package-linux
-```
-
-The output app will be created in the `/release` folder. Open `Bob-x.x.x.AppImage` to start the wallet.
-
-##### Ledger
-
-Note that to use Ledger devices with Linux, permissions must be granted to access the USB device.
-Follow Ledger's own guide [here](https://support.ledger.com/hc/en-us/articles/115005165269-Fix-connection-issues)
-which will instruct you to execute this command:
+## Install & Run
+Node 18+ recommended.
 
 ```
-wget -q -O - https://raw.githubusercontent.com/LedgerHQ/udev-rules/master/add_udev_rules.sh | sudo bash
+cd new
+npm i
+npm start
 ```
 
+Then open http://localhost:4300
 
-#### Test in development mode
-
-```bash
-npm run dev
+To build:
 ```
+npm run build
+```
+Output goes to `dist/lthn-dns-web/`.
 
+## Web Awesome Integration
+- Styles loaded via:
+  - `assets/web-awesome/styles/webawesome.css`
+  - `assets/web-awesome/styles/themes/shoelace.css`
+- Components loaded as ESM via `<script type="module">` tags in `src/index.html`, e.g.:
+  - `assets/web-awesome/components/page/page.js`
+  - `assets/web-awesome/components/button/button.js`
+  - `assets/web-awesome/components/input/input.js`
+  - `assets/web-awesome/components/callout/callout.js`
+  - `assets/web-awesome/components/tab-group/tab-group.js`, `tab.js`, `tab-panel.js`
+  - Additional components can be added on demand the same way
+- Angular is configured to accept custom elements (`CUSTOM_ELEMENTS_SCHEMA`).
 
-## Reporting Issues
+## Electron/IPC → Web Stubs Mapping
+Old Electron services and method names are preserved in `src/app/services/ipc/stubs.ts`. Each method throws a `NotImplementedError` to make missing integrations visible. Replace these with real implementations when wiring a native wrapper or compatible backend.
 
-**[DEPRECATED]** ~~Most discussion around Bob is on the [forum](https://forum.kyokan.io). Please go there to report issues and send feedback. The forum is also where we'll post announcements.~~
+- Node
+  - start, stop, reset, generateToAddress, getAPIKey, getNoDns, getSpvMode, getInfo, getNameInfo, getTXByAddresses, getNameByHash, getBlockByHeight, getTx, broadcastRawTx, sendRawAirdrop, getFees, getAverageBlockTime, getMTP, getCoin, verifyMessageWithName, setNodeDir, setAPIKey, setNoDns, setSpvMode, getDir, getHNSPrice, testCustomRPCClient, getDNSSECProof, sendRawClaim
+- Wallet
+  - start, getAPIKey, setAPIKey, getWalletInfo, getAccountInfo, getCoin, getTX, getNames, createNewWallet, importSeed, generateReceivingAddress, getAuctionInfo, getTransactionHistory, getPendingTransactions, getBids, getBlind, getMasterHDKey, hasAddress, setPassphrase, revealSeed, estimateTxFee, estimateMaxSend, removeWalletById, updateAccountDepth, findNonce, findNonceCancel, encryptWallet, backup, rescan, deepClean, reset, sendOpen, sendBid, sendRegister, sendUpdate, sendReveal, sendRedeem, sendRenewal, sendRevealAll, sendRedeemAll, sendRegisterAll, signMessageWithName, transferMany, finalizeAll, finalizeMany, renewAll, renewMany, sendTransfer, cancelTransfer, finalizeTransfer, finalizeWithPayment, claimPaidTransfer, revokeName, send, lock, unlock, isLocked, addSharedKey, removeSharedKey, getNonce, importNonce, zap, importName, rpcGetWalletInfo, loadTransaction, listWallets, getStats, isReady, createClaim, sendClaim
+- Setting
+  - getExplorer, setExplorer, getLocale, setLocale, getCustomLocale, setCustomLocale, getLatestRelease
+- Ledger
+  - getXPub, getAppVersion
+- DB
+  - open, close, put, get, del, getUserDir
+- Analytics
+  - setOptIn, getOptIn, track, screenView
+- Connections
+  - getConnection, setConnection, setConnectionType, getCustomRPC
+- Shakedex
+  - fulfillSwap, getFulfillments, finalizeSwap, transferLock, transferCancel, getListings, finalizeLock, finalizeCancel, launchAuction, downloadProofs, restoreOneListing, restoreOneFill, getExchangeAuctions, listAuction, getFeeInfo, getBestBid
+- Claim
+  - airdropGenerateProofs
+- Logger
+  - info, warn, error, log, download
+- Hip2
+  - getPort, setPort, fetchAddress, setServers
 
-**We have no officially sanctioned or administered support/development channels, so this list will be periodically updated as the community develops. For now, the [Telegram/bobwallet](https://t.me/bobwallet) is the best place for questions.**
+## Native/Electron Feature Replacements
+- File selection and saving
+  - Uses File System Access API when available (`showOpenFilePicker`, `showSaveFilePicker`, `showDirectoryPicker`), with graceful fallbacks to `<input type="file">` and download links
+  - See `file-dialog.service.ts`
+- Clipboard
+  - Uses `navigator.clipboard` with a textarea fallback; see `clipboard.service.ts`
+- Notifications
+  - Uses Web Notifications API; see `notifications.service.ts`
+- Hardware Wallets
+  - Placeholder integration points for WebHID/WebUSB exist in `hardware-wallet.service.ts`
 
-### Non-Security Issues
+## Pages
+- Home: quick links and status tabs
+- Search TLD: simple search flow demonstrating forms and feedback
+- Onboarding: placeholder tabs for create/import/ledger
+- Settings: general, storage (file/directory pickers), advanced
+- Domain Manager: placeholder tabs (owned/bids/watching)
+- Exchange: placeholder actions
 
-Please report issues using Github issues on this repo. Please file bugs with the provided template.
+## Wails3 Integration (Native Desktop Wrapper)
 
-### Security Issues
+This Angular app is prepared for **Wails3** integration as a native desktop application. Wails3 provides a Go backend with a webview frontend, replacing Electron with a more lightweight and performant solution.
 
-See [SECURITY.md](SECURITY.md#reporting-a-vulnerability).
+### Architecture
 
-## License
+**Current State**: Web-only app with stub services
+**Future State**: Wails3 desktop app with Go backend services
 
-[GNU](LICENSE)
+### Key Changes for Wails3
+
+1. **Backend**: Create Go services (NodeService, WalletService, etc.) with exported methods
+2. **Bindings**: Wails3 auto-generates TypeScript bindings from Go services → `bindings/` directory
+3. **Runtime**: Uncomment `<script src="/wails/runtime.js">` in `index.html`
+4. **Services**: Import generated bindings instead of stubs: `import { GetInfo } from '../bindings/.../nodeservice'`
+
+### Documentation
+
+- **Complete Guide**: See `WAILS3_INTEGRATION.md` for detailed architecture, examples, and integration steps
+- **Bindings Directory**: See `bindings/README.md` for auto-generated binding structure
+- **Service Stubs**: See comments in `src/app/services/ipc/stubs.ts` for migration patterns
+
+### Service Mapping
+
+All 11 IPC stub services (Node, Wallet, Setting, Ledger, DB, Analytics, Connections, Shakedex, Claim, Logger, Hip2) with ~150 methods will map to Go backend services with auto-generated TypeScript bindings.
+
+File operations (`file-dialog.service.ts`) will use Wails3's native `application.OpenFileDialog()` / `SaveFileDialog()` APIs instead of web File System Access API.
+
+### References
+
+- Wails3 examples: `/libs/electron-replacment-api/examples/`
+- Example patterns: `dialogs-basic/`, `custom-protocol-example/`, `drag-n-drop/`
+
+## Next Steps
+- **For Wails3**: Implement Go backend services, generate bindings, integrate with Angular services
+- Port business logic from `/old` React pages to Angular services/components progressively
+- Wire actual Handshake node/wallet RPC where applicable
+- Add state management if needed (e.g., NgRx, signals)
+
+## Notes
+- Web Awesome handles UI/UX; Angular is used primarily for routing and light interactivity
+- The build targets standard web browsers; no Electron-specific code remains
